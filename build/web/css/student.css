@@ -1,0 +1,148 @@
+/* Event Card Styling */
+.events-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+    gap: 20px;
+    margin-top: 20px;
+}
+
+.event-card {
+    border: 1px solid #ddd;
+    border-radius: 8px;
+    padding: 20px;
+    background: #fff;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+    transition: transform 0.2s, box-shadow 0.2s;
+}
+
+.event-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 4px 8px rgba(0,0,0,0.15);
+}
+
+.event-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 15px;
+    border-bottom: 2px solid #f0f0f0;
+    padding-bottom: 10px;
+}
+
+.event-header h3 {
+    margin: 0;
+    color: #333;
+}
+
+.event-details {
+    margin: 15px 0;
+}
+
+.event-details p {
+    margin: 8px 0;
+    color: #555;
+    font-size: 14px;
+}
+
+.event-details strong {
+    color: #333;
+}
+
+.capacity-info {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 10px;
+    padding-top: 10px;
+    border-top: 1px solid #eee;
+    font-size: 13px;
+}
+
+.participants {
+    font-weight: bold;
+    color: #0066cc;
+}
+
+.capacity-full {
+    color: #cc0000;
+    font-weight: bold;
+}
+
+.capacity-available {
+    color: #00aa00;
+    font-weight: bold;
+}
+
+.event-actions {
+    display: flex;
+    gap: 10px;
+    margin-top: 15px;
+}
+
+.event-actions form {
+    flex: 1;
+}
+
+.registered-badge {
+    display: inline-block;
+    padding: 8px 12px;
+    background: #00aa00;
+    color: #fff;
+    border-radius: 4px;
+    font-size: 13px;
+    font-weight: bold;
+}
+
+.badge {
+    display: inline-block;
+    padding: 4px 8px;
+    border-radius: 4px;
+    font-size: 12px;
+    font-weight: bold;
+}
+
+.category-technical {
+    background: #0066cc;
+    color: #fff;
+}
+
+.category-cultural {
+    background: #aa00aa;
+    color: #fff;
+}
+
+.category-workshop {
+    background: #ff8800;
+    color: #fff;
+}
+
+.category-seminar {
+    background: #008800;
+    color: #fff;
+}
+
+.category-sports {
+    background: #ff0000;
+    color: #fff;
+}
+
+.status-registered {
+    background: #0066cc;
+    color: #fff;
+}
+
+.status-attended {
+    background: #00aa00;
+    color: #fff;
+}
+
+.status-cancelled {
+    background: #cc0000;
+    color: #fff;
+}
+
+.no-data {
+    text-align: center;
+    padding: 40px;
+    color: #999;
+    font-style: italic;
+}

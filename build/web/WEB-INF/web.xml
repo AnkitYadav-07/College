@@ -1,0 +1,69 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<web-app version="3.1" xmlns="http://xmlns.jcp.org/xml/ns/javaee" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://xmlns.jcp.org/xml/ns/javaee http://xmlns.jcp.org/xml/ns/javaee/web-app_3_1.xsd">
+    
+    <!-- ====== APPLICATION CONFIGURATION ====== -->
+    <welcome-file-list>
+        <welcome-file>index.jsp</welcome-file>
+    </welcome-file-list>
+    
+    <!-- ====== SESSION TIMEOUT ====== -->
+    <session-config>
+        <session-timeout>30</session-timeout>
+    </session-config>
+    
+    <!-- ====== ERROR PAGES ====== -->
+    <error-page>
+        <error-code>404</error-code>
+        <location>/error.jsp</location>
+    </error-page>
+    
+    <error-page>
+        <error-code>500</error-code>
+        <location>/error.jsp</location>
+    </error-page>
+    
+    <!-- ====== FILTERS ====== -->
+    
+    <!-- Authentication Filter -->
+    <filter>
+        <filter-name>AuthFilter</filter-name>
+        <filter-class>com.college.portal.filter.AuthFilter</filter-class>
+    </filter>
+    
+    <!-- Filter Mapping for Admin -->
+    <filter-mapping>
+        <filter-name>AuthFilter</filter-name>
+        <url-pattern>/admin/*</url-pattern>
+        <dispatcher>REQUEST</dispatcher>
+    </filter-mapping>
+    
+    <!-- Filter Mapping for Faculty -->
+    <filter-mapping>
+        <filter-name>AuthFilter</filter-name>
+        <url-pattern>/faculty/*</url-pattern>
+        <dispatcher>REQUEST</dispatcher>
+    </filter-mapping>
+    
+    <!-- Filter Mapping for Student -->
+    <filter-mapping>
+        <filter-name>AuthFilter</filter-name>
+        <url-pattern>/student/*</url-pattern>
+        <dispatcher>REQUEST</dispatcher>
+    </filter-mapping>
+    
+    <!-- 
+    ====== IMPORTANT ======
+    ALL SERVLET MAPPINGS ARE HANDLED VIA @WebServlet ANNOTATIONS IN JAVA CLASSES
+    DO NOT ADD SERVLET DEFINITIONS HERE - IT WILL CAUSE DUPLICATE MAPPING ERRORS
+    
+    Servlets using @WebServlet annotation:
+    - LoginServlet (@WebServlet("/LoginServlet"))
+    - RegisterServlet (@WebServlet("/RegisterServlet"))
+    - LogoutServlet (@WebServlet("/LogoutServlet"))
+    - EventServlet (@WebServlet("/EventServlet"))
+    - NewsServlet (@WebServlet("/NewsServlet"))
+    - AttendanceReportServlet (@WebServlet("/AttendanceReportServlet"))
+    - TestMailServlet (@WebServlet("/TestMailServlet"))
+    -->
+    
+</web-app>
