@@ -1,6 +1,7 @@
 package com.college.portal.dao;
 
 import com.college.portal.model.Event;
+import com.college.portal.model.User;
 import com.college.portal.util.DatabaseConnection;
 
 import java.sql.*;
@@ -340,6 +341,63 @@ public class EventDAO {
 
         return events;
     }
+
+    public List<Event> getUserPastEvents(int userId) {
+    List<Event> events = new ArrayList<>();
+    String query = "SELECT e.* FROM events e " +
+                   "JOIN registrations r ON e.event_id = r.event_id " +
+                   "WHERE r.user_id = ? AND e.event_date < NOW()";
+
+    try (Connection conn = DatabaseConnection.getConnection();
+         PreparedStatement ps = conn.prepareStatement(query)) {
+
+        ps.setInt(1, userId);
+        ResultSet rs = ps.executeQuery();
+
+        while (rs.next()) {
+            Event event = new Event();
+            event.setEventId(rs.getInt("event_id"));
+            event.setTitle(rs.getString("title"));
+            event.setVenue(rs.getString("venue"));
+            event.setEventDate(rs.getDate("event_date"));
+            events.add(event);
+        }
+    } catch (Exception e) {
+        e.printStackTrace();
+    }
+    return events;
+}
+
+    public List<User> getRegisteredUsers(int eventId) {
+    List<User> users = new ArrayList<>();
+
+    String query = "SELECT u.* FROM users u " +
+                   "JOIN event_registrations er ON u.userid = er.user_id " +
+                   "WHERE er.event_id = ?";
+
+    try (Connection conn = DatabaseConnection.getConnection();
+         PreparedStatement stmt = conn.prepareStatement(query)) {
+
+        stmt.setInt(1, eventId);
+
+        try (ResultSet rs = stmt.executeQuery()) {
+            while (rs.next()) {
+                User user = new User();
+                user.setUserId(rs.getInt("userid"));
+                user.setFullName(rs.getString("fullname"));
+                user.setEmail(rs.getString("email"));
+                user.setDepartment(rs.getString("department"));
+
+                users.add(user);
+            }
+        }
+
+    } catch (SQLException e) {
+        e.printStackTrace();
+    }
+
+    return users;
+}
 
     // ========================== HELPER ==========================
     private Event extractEventFromResultSet(ResultSet rs) throws SQLException {

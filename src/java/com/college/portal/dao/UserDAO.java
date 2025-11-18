@@ -190,20 +190,18 @@ public class UserDAO {
 
     // ========================= DELETE USER (SOFT DELETE) ==========================
     public boolean deleteUser(int userId) {
+    String sql = "DELETE FROM users WHERE userid = ?";
+    try (Connection conn = DatabaseConnection.getConnection();
+         PreparedStatement ps = conn.prepareStatement(sql)) {
 
-        String query = "UPDATE users SET status = 'inactive' WHERE userid = ?";
+        ps.setInt(1, userId);
+        return ps.executeUpdate() > 0;
 
-        try (Connection conn = DatabaseConnection.getConnection();
-             PreparedStatement stmt = conn.prepareStatement(query)) {
-
-            stmt.setInt(1, userId);
-            return stmt.executeUpdate() > 0;
-
-        } catch (SQLException e) {
-            e.printStackTrace();
-            return false;
-        }
+    } catch (Exception e) {
+        e.printStackTrace();
     }
+    return false;
+}
 
 
     // ========================= CHANGE PASSWORD ==========================

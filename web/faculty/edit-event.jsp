@@ -43,7 +43,7 @@
             <div class="alert alert-error"><%= request.getParameter("error") %></div>
         <% } %>
 
-        <form action="${pageContext.request.contextPath}/EventServlet" method="post" class="form-container">
+        <form action="<%=request.getContextPath()%>/EventServlet" method="post">
             <input type="hidden" name="action" value="update">
             <input type="hidden" name="eventId" value="<%= event.getEventId() %>">
 

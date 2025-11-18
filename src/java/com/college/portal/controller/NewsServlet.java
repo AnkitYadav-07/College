@@ -3,13 +3,11 @@ package com.college.portal.controller;
 import com.college.portal.dao.NewsDAO;
 import com.college.portal.model.News;
 import com.college.portal.service.NewsNotificationService;
-import java.io.IOException;
+
 import javax.servlet.ServletException;
 import javax.servlet.annotation.WebServlet;
-import javax.servlet.http.HttpServlet;
-import javax.servlet.http.HttpServletRequest;
-import javax.servlet.http.HttpServletResponse;
-import javax.servlet.http.HttpSession;
+import javax.servlet.http.*;
+import java.io.IOException;
 
 @WebServlet("/NewsServlet")
 public class NewsServlet extends HttpServlet {
@@ -21,141 +19,120 @@ public class NewsServlet extends HttpServlet {
     protected void doPost(HttpServletRequest request, HttpServletResponse response)
             throws ServletException, IOException {
 
-        String action = request.getParameter("action");
+        HttpSession session = request.getSession(false);
 
-        if ("create".equals(action)) {
-            createNews(request, response);
-        } else if ("update".equals(action)) {
-            updateNews(request, response);
-        } else if ("delete".equals(action)) {
-            deleteNews(request, response);
-        } else if ("archive".equals(action)) {
-            archiveNews(request, response);
-        } else if ("unarchive".equals(action)) {
-            unarchiveNews(request, response);
-        }
-    }
-
-    // ============================= CREATE NEWS ==============================
-    private void createNews(HttpServletRequest request, HttpServletResponse response)
-            throws ServletException, IOException {
-
-        HttpSession session = request.getSession();
-        Integer userId = (Integer) session.getAttribute("userId");
-
-        if (userId == null) {
-            response.sendRedirect("../login.jsp");
+        if (session == null || session.getAttribute("role") == null) {
+            response.sendRedirect("login.jsp");
             return;
         }
 
-        String title = request.getParameter("title");
-        String content = request.getParameter("content");
-        String category = request.getParameter("category");
-        String department = request.getParameter("department");
-        String priority = request.getParameter("priority");
+        String role = session.getAttribute("role").toString();
+        String action = request.getParameter("action");
+
+        switch (action) {
+            case "create": create(request, response, role); break;
+            case "update": update(request, response, role); break;
+            case "delete": delete(request, response, role); break;
+            case "archive": archive(request, response, role); break;
+            case "unarchive": unarchive(request, response, role); break;
+        }
+    }
+
+    // ========================= CREATE =========================
+    private void create(HttpServletRequest request, HttpServletResponse response, String role)
+            throws IOException {
+
+        HttpSession session = request.getSession();
+        int userId = (int) session.getAttribute("userId");
 
         News news = new News();
-        news.setTitle(title);
-        news.setContent(content);
-        news.setCategory(category);
-        news.setDepartment(department);
-        news.setPriority(priority);
+        news.setTitle(request.getParameter("title"));
+        news.setContent(request.getParameter("content"));
+        news.setCategory(request.getParameter("category"));
+        news.setDepartment(request.getParameter("department"));
+        news.setPriority(request.getParameter("priority"));
         news.setCreatedBy(userId);
 
         if (newsDAO.createNews(news)) {
-            // Send notification emails to relevant users
-            try {
-                newsNotificationService.notifyNewsPublished(news);
-            } catch (Exception e) {
-                System.err.println("Error sending news notifications: " + e.getMessage());
-            }
-
-            response.sendRedirect("../faculty/manage-news.jsp?success=News published successfully!");
+            redirectSuccess(response, role, "News created successfully!");
         } else {
-            response.sendRedirect("../faculty/create-news.jsp?error=Failed to publish news");
+            redirectError(response, role, "Failed to create news.");
         }
     }
 
-    // ============================= UPDATE NEWS ==============================
-    private void updateNews(HttpServletRequest request, HttpServletResponse response)
-            throws ServletException, IOException {
-
-        int newsId = Integer.parseInt(request.getParameter("newsId"));
-        String title = request.getParameter("title");
-        String content = request.getParameter("content");
-        String category = request.getParameter("category");
-        String department = request.getParameter("department");
-        String priority = request.getParameter("priority");
+    // ========================= UPDATE =========================
+    private void update(HttpServletRequest request, HttpServletResponse response, String role)
+            throws IOException {
 
         News news = new News();
-        news.setNewsId(newsId);
-        news.setTitle(title);
-        news.setContent(content);
-        news.setCategory(category);
-        news.setDepartment(department);
-        news.setPriority(priority);
+        news.setNewsId(Integer.parseInt(request.getParameter("newsId")));
+        news.setTitle(request.getParameter("title"));
+        news.setContent(request.getParameter("content"));
+        news.setCategory(request.getParameter("category"));
+        news.setDepartment(request.getParameter("department"));
+        news.setPriority(request.getParameter("priority"));
 
         if (newsDAO.updateNews(news)) {
-            response.sendRedirect("faculty/manage-news.jsp?success=News updated successfully");
+            redirectSuccess(response, role, "News updated successfully!");
         } else {
-            response.sendRedirect("faculty/manage-news.jsp?error=Failed to update news");
+            redirectError(response, role, "Failed to update news.");
         }
     }
 
-    // ============================= DELETE NEWS ==============================
-    private void deleteNews(HttpServletRequest request, HttpServletResponse response)
-            throws ServletException, IOException {
+    // ========================= DELETE =========================
+    private void delete(HttpServletRequest request, HttpServletResponse response, String role)
+            throws IOException {
 
         int newsId = Integer.parseInt(request.getParameter("newsId"));
 
         if (newsDAO.deleteNews(newsId)) {
-            response.sendRedirect("faculty/manage-news.jsp?success=News deleted successfully");
+            redirectSuccess(response, role, "News deleted successfully!");
         } else {
-            response.sendRedirect("faculty/manage-news.jsp?error=Failed to delete news");
+            redirectError(response, role, "Failed to delete news.");
         }
     }
 
-    // ============================= ARCHIVE NEWS ==============================
-    private void archiveNews(HttpServletRequest request, HttpServletResponse response)
-            throws ServletException, IOException {
-
-        HttpSession session = request.getSession();
-
-        // Only admins and faculty can archive
-        String role = (String) session.getAttribute("role");
-        if (!"admin".equals(role) && !"faculty".equals(role)) {
-            response.sendRedirect("../login.jsp");
-            return;
-        }
+    // ========================= ARCHIVE =========================
+    private void archive(HttpServletRequest request, HttpServletResponse response, String role)
+            throws IOException {
 
         int newsId = Integer.parseInt(request.getParameter("newsId"));
 
         if (newsDAO.archiveNews(newsId)) {
-            response.sendRedirect("../admin/manage-news.jsp?success=News archived successfully.");
+            redirectSuccess(response, role, "News archived successfully!");
         } else {
-            response.sendRedirect("../admin/manage-news.jsp?error=Failed to archive news.");
+            redirectError(response, role, "Failed to archive news.");
         }
     }
 
-    // ============================= UNARCHIVE NEWS ==============================
-    private void unarchiveNews(HttpServletRequest request, HttpServletResponse response)
-            throws ServletException, IOException {
-
-        HttpSession session = request.getSession();
-
-        // Only admins and faculty can unarchive
-        String role = (String) session.getAttribute("role");
-        if (!"admin".equals(role) && !"faculty".equals(role)) {
-            response.sendRedirect("../login.jsp");
-            return;
-        }
+    // ========================= UNARCHIVE =========================
+    private void unarchive(HttpServletRequest request, HttpServletResponse response, String role)
+            throws IOException {
 
         int newsId = Integer.parseInt(request.getParameter("newsId"));
 
         if (newsDAO.unarchiveNews(newsId)) {
-            response.sendRedirect("../admin/archived-news.jsp?success=News unarchived successfully.");
+            redirectSuccess(response, role, "News unarchived successfully!");
         } else {
-            response.sendRedirect("../admin/archived-news.jsp?error=Failed to unarchive news.");
+            redirectError(response, role, "Failed to unarchive news.");
+        }
+    }
+
+    // ========================= REDIRECTION HELPERS =========================
+
+    private void redirectSuccess(HttpServletResponse response, String role, String msg) throws IOException {
+        if (role.equals("admin")) {
+            response.sendRedirect("admin/manage-news.jsp?success=" + msg);
+        } else {
+            response.sendRedirect("faculty/manage-news.jsp?success=" + msg);
+        }
+    }
+
+    private void redirectError(HttpServletResponse response, String role, String msg) throws IOException {
+        if (role.equals("admin")) {
+            response.sendRedirect("admin/manage-news.jsp?error=" + msg);
+        } else {
+            response.sendRedirect("faculty/manage-news.jsp?error=" + msg);
         }
     }
 }

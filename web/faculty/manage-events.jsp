@@ -22,7 +22,6 @@
         }
     }
 %>
-
 <!DOCTYPE html>
 <html>
 <head>
@@ -109,46 +108,30 @@
 
                 <td>
 
-                    <!-- Edit -->
-                    <a href="edit-event.jsp?eventId=<%=event.getEventId()%>"
-                       class="btn btn-small btn-primary">Edit</a>
+    <!-- Edit -->
+    <a href="edit-event.jsp?eventId=<%=event.getEventId()%>"
+       class="btn btn-small btn-primary">Edit</a>
 
-                    <!-- View Registrations -->
-                    <a href="view-registrations.jsp?eventId=<%=event.getEventId()%>"
-                       class="btn btn-small btn-info">
-                        View Registrations
-                    </a>
+    <!-- View Registrations -->
+    <a href="view-registrations.jsp?eventId=<%=event.getEventId()%>"
+       class="btn btn-small btn-info">
+        View Registrations
+    </a>
 
-                    <!-- CSV Download -->
-                    <a href="<%=request.getContextPath()%>/AttendanceReportServlet?eventId=<%=event.getEventId()%>"
-                       class="btn btn-small btn-csv">
-                        CSV
-                    </a>
+    <!-- CSV -->
+    <a href="<%=request.getContextPath()%>/AttendanceReportServlet?eventId=<%=event.getEventId()%>"
+       class="btn btn-small btn-csv">
+        CSV
+    </a>
 
-                    <!-- Delete -->
-                    <form action="<%=request.getContextPath()%>/EventServlet" method="post" style="display:inline;">
-                        <input type="hidden" name="action" value="delete">
-                        <input type="hidden" name="eventId" value="<%=event.getEventId()%>">
-                        <button class="btn btn-small btn-danger"
-                                onclick="return confirm('Delete this event?')">Delete</button>
-                    </form>
+    <!-- DELETE (AJAX) -->
+    <button class="btn btn-small btn-danger"
+            onclick="deleteEvent(<%=event.getEventId()%>)">
+        Delete
+    </button>
 
-                    <!-- Archive / Unarchive -->
-                    <% if (event.isArchived()) { %>
-                        <form action="<%=request.getContextPath()%>/EventServlet" method="post" style="display:inline;">
-                            <input type="hidden" name="action" value="unarchive">
-                            <input type="hidden" name="eventId" value="<%=event.getEventId()%>">
-                            <button class="btn btn-small btn-unarchive">Unarchive</button>
-                        </form>
-                    <% } else { %>
-                        <form action="<%=request.getContextPath()%>/EventServlet" method="post" style="display:inline;">
-                            <input type="hidden" name="action" value="archive">
-                            <input type="hidden" name="eventId" value="<%=event.getEventId()%>">
-                            <button class="btn btn-small btn-archive">Archive</button>
-                        </form>
-                    <% } %>
+</td>
 
-                </td>
             </tr>
             <% } %>
         </tbody>
@@ -157,6 +140,28 @@
     <% } %>
 
 </div>
+<script>
+function deleteEvent(eventId) {
 
+    if (!confirm("Are you sure you want to delete this event?")) return;
+
+    fetch("<%=request.getContextPath()%>/EventServlet", {
+        method: "POST",
+        headers: {
+            "Content-Type": "application/x-www-form-urlencoded"
+        },
+        body: "action=delete&eventId=" + eventId
+    })
+    .then(response => response.text())
+    .then(() => {
+        alert("Event deleted successfully");
+        window.location.reload(); // reload same page
+    })
+    .catch(err => {
+        alert("Error deleting event");
+        console.log(err);
+    });
+}
+</script>
 </body>
 </html>

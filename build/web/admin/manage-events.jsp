@@ -10,7 +10,7 @@
     }
 
     EventDAO eventDAO = new EventDAO();
-    List<Event> events = eventDAO.getAllEvents(); // ADMIN must see ALL events
+    List<Event> events = eventDAO.getAllEvents();
 %>
 
 <!DOCTYPE html>
@@ -36,9 +36,6 @@
         .btn-warning { background:#ffc107; color:black; }
         .btn-danger { background:#dc3545; }
         .btn-success { background:#28a745; }
-        .alert { margin:10px 0; padding:12px; border-radius:6px; text-align:center;}
-        .success { background:#d4edda; color:#155724; }
-        .error { background:#f8d7da; color:#721c24; }
     </style>
 </head>
 
@@ -46,14 +43,6 @@
 
 <div class="container">
     <h2><i class="fa-solid fa-calendar-days"></i> Manage All Events</h2>
-
-    <% if (request.getParameter("success") != null) { %>
-        <div class="alert success"><%=request.getParameter("success")%></div>
-    <% } %>
-
-    <% if (request.getParameter("error") != null) { %>
-        <div class="alert error"><%=request.getParameter("error")%></div>
-    <% } %>
 
     <table>
         <thead>
@@ -150,6 +139,21 @@
     </table>
 
 </div>
+
+<!-- WORKING POPUP SCRIPT -->
+<script>
+    const params = new URLSearchParams(window.location.search);
+
+    if (params.has("success")) {
+        alert(params.get("success"));
+        history.replaceState(null, "", "manage-events.jsp");
+    }
+
+    if (params.has("error")) {
+        alert(params.get("error"));
+        history.replaceState(null, "", "manage-events.jsp");
+    }
+</script>
 
 </body>
 </html>
